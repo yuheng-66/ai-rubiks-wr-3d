@@ -48,6 +48,14 @@ uvicorn server:app --host 127.0.0.1 --port 8789
 └── LICENSE           # MIT License
 ```
 
+## 參考世界紀錄
+
+- **耿暄一（Xuanyi Geng）2.51 秒 3×3 世界紀錄**（Guangzhou Grand Open 2026）：[YouTube 影片](https://www.youtube.com/watch?v=t_DZoK3KXnk)
+
+## UI 設計規範
+
+- 介面依照 [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) 的 `linear.app` 設計系統（收錄於本專案 [DESIGN.md](DESIGN.md)）打造：極深黑畫布（`#010102`）、炭灰卡片（`#0f1011`）、1px hairline 邊框（`#23252a`）與單一靛紫重點色（`#5e6ad2`）。
+
 ## 致謝與授權
 
 - AI 求解核心：[kyo-takano/alphacube](https://github.com/kyo-takano/alphacube)（MIT）

@@ -3,307 +3,519 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI 魔方挑戰世界紀錄 2.51s（15 TPS 3D 即時解法）</title>
+  <title>AI 魔方挑戰世界紀錄 2.51s — Linear Edition</title>
   <script src="https://cdn.cubing.net/v0/js/cubing/twisty" type="module"></script>
   <style>
     :root {
-      --bg: #0c0f16;
-      --card: #151924;
-      --border: #262c3d;
-      --text: #eef1f7;
-      --muted: #9aa3b8;
-      --accent: #4f8cff;
-      --accent-hover: #3b78eb;
-      --green: #32d583;
-      --red: #f97066;
-      --amber: #fdb022;
+      /* Linear DESIGN.md tokens */
+      --canvas: #010102;
+      --surface-1: #0f1011;
+      --surface-2: #141516;
+      --surface-3: #18191a;
+      --hairline: #23252a;
+      --hairline-strong: #34343a;
+      --hairline-tertiary: #3e3e44;
+
+      --ink: #f7f8f8;
+      --ink-muted: #d0d6e0;
+      --ink-subtle: #8a8f98;
+      --ink-tertiary: #62666d;
+
+      --primary: #5e6ad2;
+      --primary-hover: #828fff;
+      --primary-focus: #5e69d1;
+      --success: #27a644;
+      --danger: #e5484d;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace;
     }
+
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 20px 16px;
+      padding: 28px 20px 36px;
     }
-    header {
+
+    .shell {
       width: 100%;
-      max-width: 1080px;
-      margin-bottom: 14px;
+      max-width: 1120px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--hairline);
     }
-    h1 { margin: 0; font-size: 1.35rem; font-weight: 700; }
-    .badge {
-      font-size: 0.78rem;
-      color: var(--green);
-      background: rgba(50, 213, 131, 0.12);
-      border: 1px solid rgba(50, 213, 131, 0.3);
-      padding: 4px 10px;
-      border-radius: 999px;
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
     }
-    .container {
-      width: 100%;
-      max-width: 1080px;
+
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--primary);
       display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 18px;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
     }
-    @media (max-width: 840px) {
-      .container { grid-template-columns: 1fr; }
+
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.4px;
+      line-height: 1.25;
+      color: var(--ink);
     }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
-    .stage {
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      background: var(--surface-1);
+      border: 1px solid var(--hairline);
+    }
+
+    .pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background: var(--primary);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 880px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--surface-1);
+      border: 1px solid var(--hairline);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .stage-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .telemetry {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      background: var(--canvas);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 14px 18px;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: var(--ink-subtle);
+      margin-bottom: 4px;
+    }
+
+    .timer-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 40px;
+      font-weight: 600;
+      letter-spacing: -1.4px;
+      line-height: 1.05;
+      color: var(--ink);
+    }
+
+    .timer-val.win { color: var(--success); }
+    .timer-val.lose { color: var(--danger); }
+
+    .wr-side {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .wr-sub {
+      font-size: 12px;
+      color: var(--ink-subtle);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .wr-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 500;
+      background: var(--surface-2);
+      color: var(--ink-muted);
+      border: 1px solid var(--hairline-strong);
+    }
+
+    .wr-badge.win {
+      background: rgba(39, 166, 68, 0.14);
+      color: #4ade80;
+      border-color: rgba(39, 166, 68, 0.4);
+    }
+
+    .wr-badge.lose {
+      background: rgba(229, 72, 77, 0.14);
+      color: #f87171;
+      border-color: rgba(229, 72, 77, 0.4);
+    }
+
+    .cube-frame {
+      background: radial-gradient(circle at 50% 42%, #14151a 0%, #090a0c 70%, #050507 100%);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: space-between;
-      min-height: 520px;
-      gap: 12px;
     }
-    .timer-bar {
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #0e121b;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 16px;
-    }
-    .timer-val {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 2.3rem;
-      font-weight: 800;
-      letter-spacing: 0.02em;
-      color: var(--text);
-    }
-    .timer-val.win { color: var(--green); }
-    .timer-val.lose { color: var(--red); }
-    .wr-meta {
-      text-align: right;
-      font-size: 0.82rem;
-      color: var(--muted);
-      line-height: 1.45;
-    }
-    .wr-pill {
-      display: inline-block;
-      margin-top: 4px;
-      padding: 2px 9px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 0.78rem;
-      background: rgba(253, 176, 34, 0.14);
-      color: var(--amber);
-      border: 1px solid rgba(253, 176, 34, 0.35);
-    }
-    .wr-pill.win {
-      background: rgba(50, 213, 131, 0.15);
-      color: var(--green);
-      border-color: rgba(50, 213, 131, 0.4);
-    }
-    .wr-pill.lose {
-      background: rgba(249, 112, 102, 0.15);
-      color: var(--red);
-      border-color: rgba(249, 112, 102, 0.4);
-    }
+
     twisty-player {
       width: 100%;
       height: 390px;
     }
+
+    .stage-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--ink-tertiary);
+    }
+
+    .ref-link {
+      color: var(--ink-muted);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--hairline);
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .ref-link:hover {
+      border-color: var(--hairline-strong);
+      color: var(--ink);
+    }
+
     .controls {
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 16px;
     }
-    label {
-      display: block;
-      font-size: 0.82rem;
-      color: var(--muted);
+
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-subtle);
       margin-bottom: 6px;
     }
+
     textarea, select {
       width: 100%;
-      background: #0e121b;
-      color: var(--text);
-      border: 1px solid var(--border);
+      background: var(--canvas);
+      color: var(--ink);
+      border: 1px solid var(--hairline);
       border-radius: 8px;
       padding: 10px 12px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.88rem;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.5;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
-    textarea { resize: vertical; min-height: 64px; }
-    .slider-row {
+
+    textarea:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(94, 106, 210, 0.25);
+    }
+
+    textarea { resize: vertical; min-height: 66px; }
+
+    .slider-wrap {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
+      background: var(--canvas);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      padding: 9px 12px;
     }
+
     input[type="range"] {
       flex: 1;
-      accent-color: var(--accent);
+      accent-color: var(--primary);
+      cursor: pointer;
     }
-    .tps-val {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-weight: 700;
-      min-width: 76px;
+
+    .tps-readout {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      min-width: 72px;
       text-align: right;
-      color: var(--accent);
     }
-    .row {
-      display: flex;
-      gap: 10px;
-      align-items: center;
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 8px;
     }
-    .row > * { flex: 1; }
+
     button {
-      border: none;
       border-radius: 8px;
       padding: 10px 14px;
-      font-size: 0.92rem;
-      font-weight: 600;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.2;
       cursor: pointer;
-      transition: background 0.15s ease, opacity 0.15s ease;
+      transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
     }
-    button:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
-    .btn-secondary { background: #232838; color: var(--text); }
-    .btn-secondary:hover:not(:disabled) { background: #2d3448; }
-    .stats {
+
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-primary:active:not(:disabled) { background: var(--primary-focus); }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--ink);
+      border: 1px solid var(--hairline-strong);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-3);
+      border-color: var(--hairline-tertiary);
+    }
+
+    .status-line {
+      font-size: 12px;
+      color: var(--ink-subtle);
+      min-height: 18px;
+    }
+
+    .metrics {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
+      gap: 8px;
     }
-    .stat {
-      background: #0e121b;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
+
+    .metric {
+      background: var(--canvas);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      padding: 10px 8px;
       text-align: center;
     }
-    .stat .val { font-size: 1.1rem; font-weight: 700; color: var(--text); }
-    .stat .lbl { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+    .metric .num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .metric .cap {
+      font-size: 11px;
+      color: var(--ink-subtle);
+      margin-top: 3px;
+    }
+
     .solution-box {
-      background: #0e121b;
-      border: 1px solid var(--border);
-      border-radius: 10px;
+      background: var(--canvas);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
       padding: 12px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.92rem;
-      line-height: 1.55;
-      min-height: 74px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.6;
+      min-height: 76px;
       word-break: break-word;
-      color: #a6d1ff;
-    }
-    .status {
-      font-size: 0.84rem;
-      color: var(--muted);
-      min-height: 20px;
-    }
-    .hint {
-      font-size: 0.76rem;
-      color: var(--muted);
-      text-align: center;
+      color: var(--ink-muted);
     }
   </style>
 </head>
 <body>
-  <header>
-    <h1>AI 魔方挑戰世界紀錄 2.51s</h1>
-    <span class="badge">AlphaCube DNN + cubing.js 3D</span>
-  </header>
+  <div class="shell">
+    <header>
+      <div class="brand">
+        <div class="brand-mark">3D</div>
+        <h1>AI 魔方挑戰世界紀錄 2.51s</h1>
+      </div>
+      <div class="header-meta">
+        <span class="pill"><span class="pill-dot"></span>AlphaCube 119M DNN</span>
+        <span class="pill">cubing.js WebGL</span>
+      </div>
+    </header>
 
-  <div class="container">
-    <div class="card stage">
-      <div class="timer-bar">
-        <div>
-          <div style="font-size:0.75rem;color:var(--muted);">3D 執行碼錶（不含 AI 思考）</div>
-          <div class="timer-val" id="timerDisplay">0.00 s</div>
+    <div class="grid">
+      <section class="panel stage-panel">
+        <div class="telemetry">
+          <div>
+            <div class="eyebrow">3D Execution Stopwatch</div>
+            <div class="timer-val" id="timerDisplay">0.00 s</div>
+          </div>
+          <div class="wr-side">
+            <div class="wr-sub">TARGET WR 2.51 s · <span id="moveProgress">0 / 0 MOVES</span></div>
+            <span class="wr-badge" id="wrPill">待挑戰</span>
+          </div>
         </div>
-        <div class="wr-meta">
-          <div>目標世界紀錄：<strong>2.51 s</strong></div>
-          <div id="moveProgress">步數進度：0 / 0</div>
-          <span class="wr-pill" id="wrPill">待挑戰</span>
+
+        <div class="cube-frame">
+          <twisty-player
+            id="player"
+            puzzle="3x3x3"
+            background="none"
+            control-panel="bottom-row"
+            tempo-scale="1"
+            experimental-setup-alg="D U F2 L2 U' B2 F2 D L2 U R' F' D R' F' U L D' F' D R2"
+            alg=""
+          ></twisty-player>
         </div>
-      </div>
 
-      <twisty-player
-        id="player"
-        puzzle="3x3x3"
-        background="none"
-        control-panel="bottom-row"
-        tempo-scale="1"
-        experimental-setup-alg="D U F2 L2 U' B2 F2 D L2 U R' F' D R' F' U L D' F' D R2"
-        alg=""
-      ></twisty-player>
-
-      <div class="hint">滑鼠拖曳可旋轉 3D 魔方；依指定 TPS（預設 15.0）精準播放 AI 解法並同步計時。</div>
-    </div>
-
-    <div class="card controls">
-      <div>
-        <label for="scramble">隨機打亂公式（WCA 標準記法）</label>
-        <textarea id="scramble">D U F2 L2 U' B2 F2 D L2 U R' F' D R' F' U L D' F' D R2</textarea>
-      </div>
-
-      <div>
-        <label for="tpsSlider">執行速度限制（TPS：每秒轉動步數）</label>
-        <div class="slider-row">
-          <input type="range" id="tpsSlider" min="5" max="20" step="0.5" value="15" />
-          <span class="tps-val" id="tpsLabel">15.0 TPS</span>
+        <div class="stage-foot">
+          <span>拖曳魔方可旋轉視角 · 時間軸依指定 TPS 精準鎖定</span>
+          <a class="ref-link" href="https://www.youtube.com/watch?v=t_DZoK3KXnk" target="_blank" rel="noopener">
+            ▶ 參考基準：耿暄一 2.51s 世界紀錄影片 ↗
+          </a>
         </div>
-      </div>
+      </section>
 
-      <div>
-        <label for="beam">AI Beam Search 寬度（越大步數越短）</label>
-        <select id="beam">
-          <option value="128">128（最快搜尋）</option>
-          <option value="256" selected>256（平衡）</option>
-          <option value="512">512（較短步數）</option>
-          <option value="1024">1024（挑戰極短步數）</option>
-        </select>
-      </div>
-
-      <div class="row">
-        <button id="btnScramble" class="btn-secondary">🎲 新隨機打亂</button>
-        <button id="btnSolve" class="btn-primary">🧠 AI 求解並挑戰 2.51s</button>
-      </div>
-
-      <button id="btnReplay" class="btn-secondary" disabled>▶ 以目前 TPS 重新播放 3D 解法</button>
-
-      <div class="status" id="status">就緒：點擊「AI 求解並挑戰 2.51s」開始。</div>
-
-      <div class="stats">
-        <div class="stat">
-          <div class="val" id="statMoves">—</div>
-          <div class="lbl">AI 步數 (HTM)</div>
+      <aside class="panel controls">
+        <div class="field">
+          <label for="scramble">
+            <span>打亂公式（WCA 標準記法）</span>
+            <span style="font-family:var(--font-mono);color:var(--ink-tertiary);">HTM</span>
+          </label>
+          <textarea id="scramble">D U F2 L2 U' B2 F2 D L2 U R' F' D R' F' U L D' F' D R2</textarea>
         </div>
-        <div class="stat">
-          <div class="val" id="statExec">—</div>
-          <div class="lbl">預估執行 (秒)</div>
-        </div>
-        <div class="stat">
-          <div class="val" id="statThink">—</div>
-          <div class="lbl">AI 思考 (秒)</div>
-        </div>
-      </div>
 
-      <div>
-        <label>AI 產出解法步驟</label>
-        <div class="solution-box" id="solutionBox">尚未求解</div>
-      </div>
+        <div class="field">
+          <label for="tpsSlider">
+            <span>執行速度限制（TPS）</span>
+            <span style="color:var(--ink-tertiary);">預設 15.0 步/秒</span>
+          </label>
+          <div class="slider-wrap">
+            <input type="range" id="tpsSlider" min="5" max="20" step="0.5" value="15" />
+            <span class="tps-readout" id="tpsLabel">15.0 TPS</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="beam">
+            <span>Beam Search 搜尋寬度</span>
+            <span style="color:var(--ink-tertiary);">越大步數越短</span>
+          </label>
+          <select id="beam">
+            <option value="128">128 — 最快搜尋</option>
+            <option value="256" selected>256 — 平衡（推薦）</option>
+            <option value="512">512 — 較短步數</option>
+            <option value="1024">1024 — 極短步數挑戰</option>
+          </select>
+        </div>
+
+        <div class="btn-row">
+          <button id="btnScramble" class="btn-secondary">隨機打亂 (20 步)</button>
+          <button id="btnSolve" class="btn-primary">AI 求解並挑戰 2.51s</button>
+        </div>
+
+        <button id="btnReplay" class="btn-secondary" disabled>以目前 TPS 重新播放 3D 解法</button>
+
+        <div class="status-line" id="status">就緒：點擊「AI 求解並挑戰 2.51s」開始推論。</div>
+
+        <div class="metrics">
+          <div class="metric">
+            <div class="num" id="statMoves">—</div>
+            <div class="cap">AI 步數 (HTM)</div>
+          </div>
+          <div class="metric">
+            <div class="num" id="statExec">—</div>
+            <div class="cap">執行時間 (s)</div>
+          </div>
+          <div class="metric">
+            <div class="num" id="statThink">—</div>
+            <div class="cap">AI 思考 (s)</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label><span>AI 產出解法步驟</span></label>
+          <div class="solution-box" id="solutionBox">尚未求解</div>
+        </div>
+      </aside>
     </div>
   </div>
 
@@ -341,20 +553,20 @@
       timerDisplay.textContent = `${execSec.toFixed(2)} s`;
       if (!isFinal) {
         timerDisplay.className = "timer-val";
-        wrPill.className = "wr-pill";
+        wrPill.className = "wr-badge";
         wrPill.textContent = "挑戰中...";
         return;
       }
       if (execSec < WR_SECONDS) {
         const diff = (WR_SECONDS - execSec).toFixed(2);
         timerDisplay.className = "timer-val win";
-        wrPill.className = "wr-pill win";
-        wrPill.textContent = `🏆 破世界紀錄！快 ${diff}s`;
+        wrPill.className = "wr-badge win";
+        wrPill.textContent = `破世界紀錄 · 快 ${diff}s`;
       } else {
         const diff = (execSec - WR_SECONDS).toFixed(2);
         timerDisplay.className = "timer-val lose";
-        wrPill.className = "wr-pill lose";
-        wrPill.textContent = `未破紀錄（慢 ${diff}s）`;
+        wrPill.className = "wr-badge lose";
+        wrPill.textContent = `未破紀錄 · 慢 ${diff}s`;
       }
     }
 
@@ -383,7 +595,7 @@
           player.timestamp = progressRatio * totalPlayerMs;
         } catch (_) {}
 
-        moveProgress.textContent = `步數進度：${currentMove} / ${moveCount}`;
+        moveProgress.textContent = `${currentMove} / ${moveCount} MOVES`;
         if (elapsedSec < totalExecSec) {
           updateVerdict(clampedSec, false);
           rafId = requestAnimationFrame(tick);
@@ -391,7 +603,7 @@
           try {
             player.timestamp = totalPlayerMs;
           } catch (_) {}
-          moveProgress.textContent = `步數進度：${moveCount} / ${moveCount}`;
+          moveProgress.textContent = `${moveCount} / ${moveCount} MOVES`;
           updateVerdict(totalExecSec, true);
           rafId = null;
         }
@@ -429,9 +641,9 @@
         btnReplay.disabled = true;
         timerDisplay.textContent = "0.00 s";
         timerDisplay.className = "timer-val";
-        wrPill.className = "wr-pill";
+        wrPill.className = "wr-badge";
         wrPill.textContent = "待挑戰";
-        moveProgress.textContent = "步數進度：0 / 0";
+        moveProgress.textContent = "0 / 0 MOVES";
         statMoves.textContent = "—";
         statExec.textContent = "—";
         statThink.textContent = "—";
@@ -450,7 +662,7 @@
       btnScramble.disabled = true;
       btnReplay.disabled = true;
       statusEl.textContent = "AlphaCube DNN + Beam Search 求解中...";
-      wrPill.className = "wr-pill";
+      wrPill.className = "wr-badge";
       wrPill.textContent = "AI 思考中...";
 
       try {
@@ -477,13 +689,13 @@
         statExec.textContent = execSec.toFixed(2);
         statThink.textContent = data.solve_time_sec;
         solutionBox.textContent = data.solution || "未找到解";
-        statusEl.textContent = `AI 找到 ${currentMoveCount} 步解（思考 ${data.solve_time_sec}s），正以 ${tps.toFixed(1)} TPS 播放 3D 動畫...`;
+        statusEl.textContent = `AI 找到 ${currentMoveCount} 步解（思考 ${data.solve_time_sec}s），以 ${tps.toFixed(1)} TPS 播放 3D 動畫。`;
         btnReplay.disabled = currentMoveCount === 0;
 
         setTimeout(() => playAtTps(currentMoveCount, tps), 200);
       } catch (err) {
         statusEl.textContent = "錯誤：" + err.message;
-        wrPill.className = "wr-pill lose";
+        wrPill.className = "wr-badge lose";
         wrPill.textContent = "求解失敗";
       } finally {
         btnSolve.disabled = false;
