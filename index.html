@@ -406,6 +406,117 @@
       word-break: break-word;
       color: var(--ink-muted);
     }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 880px) {
+      .info-grid { grid-template-columns: 1fr; }
+    }
+
+    .section-title {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+      color: var(--ink);
+    }
+
+    .section-desc {
+      margin: 0 0 14px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--ink-subtle);
+    }
+
+    .video-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: var(--canvas);
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .video-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .arch-flow {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .arch-flow { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .arch-node {
+      background: var(--canvas);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      padding: 10px;
+    }
+
+    .arch-node.accent {
+      border-color: rgba(94, 106, 210, 0.55);
+      background: rgba(94, 106, 210, 0.08);
+    }
+
+    .arch-node .k {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-subtle);
+      margin-bottom: 4px;
+    }
+
+    .arch-node .v {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .arch-node .s {
+      font-size: 11px;
+      color: var(--ink-tertiary);
+      margin-top: 3px;
+    }
+
+    .spec-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--ink-muted);
+    }
+
+    .spec-list li {
+      background: var(--canvas);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .spec-list strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
@@ -516,6 +627,60 @@
           <div class="solution-box" id="solutionBox">尚未求解</div>
         </div>
       </aside>
+    </div>
+
+    <div class="info-grid">
+      <section class="panel">
+        <div class="eyebrow">World Record Benchmark</div>
+        <h2 class="section-title">耿暄一 2.51 秒世界紀錄影片</h2>
+        <p class="section-desc">
+          2026 年 10 月於 Guangzhou Grand Open 創下的 3×3 單次世界紀錄（2.51s）。上方 3D 模擬器即以此為基準，驗證 AI 在寫實 15 TPS 下能否突破人類紀錄。
+        </p>
+        <div class="video-wrap">
+          <iframe
+            src="https://www.youtube.com/embed/t_DZoK3KXnk"
+            title="Xuanyi Geng 2.51 Rubik's Cube World Record"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen
+          ></iframe>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="eyebrow">Model Architecture · EfficientCube / AlphaCube</div>
+        <h2 class="section-title">這個 AI（1.19 億參數 DNN）怎麼解魔方？</h2>
+        <p class="section-desc">
+          非 LLM、也不使用任何人類公式（CFOP）或傳統查表（Kociemba），而是純粹透過自監督深度神經網路＋Beam Search 找出接近最優的短步數解法。
+        </p>
+
+        <div class="arch-flow">
+          <div class="arch-node">
+            <div class="k">INPUT</div>
+            <div class="v">324 維</div>
+            <div class="s">54 貼紙 × 6 色</div>
+          </div>
+          <div class="arch-node accent">
+            <div class="k">BACKBONE</div>
+            <div class="v">8 × 4096</div>
+            <div class="s">119M 參數 MLP</div>
+          </div>
+          <div class="arch-node">
+            <div class="k">OUTPUT</div>
+            <div class="v">18 動作</div>
+            <div class="s">HTM 轉法機率</div>
+          </div>
+          <div class="arch-node">
+            <div class="k">SEARCH</div>
+            <div class="v">Beam</div>
+            <div class="s">展開高機率路徑</div>
+          </div>
+        </div>
+
+        <ul class="spec-list">
+          <li><strong>自監督訓練（零人類公式）</strong>：從「已復原」魔方隨機往外打亂，把每一步的逆動作當成標籤，讓網路自己學會判斷下一步往哪轉最接近復原。</li>
+          <li><strong>為什麼 15 TPS 就能破 2.51 秒</strong>：人類頂尖選手靠極高手法搭配 ~40–50 步 CFOP；DNN＋Beam Search 直接把步數壓縮到 <strong>~21 步</strong>，以 15.0 TPS 執行僅需約 <strong>1.40 秒</strong>。</li>
+        </ul>
+      </section>
     </div>
   </div>
 
