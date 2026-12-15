@@ -4,9 +4,17 @@
 
 ![Demo Preview](preview.png)
 
+## 3D solver comparison
+
+How much of a solve is search time, and how much is playback? I connected a pretrained [AlphaCube](https://github.com/kyo-takano/alphacube) model and a Kociemba baseline to the same FastAPI backend, then built a 3D replay with adjustable speed and per-step predictions. The model weights come from the upstream project.
+
+**[Preview the interface](preview.png)** · Run the local server below to try both solvers. The frontend needs the Python backend and access to the cubing.js CDN.
+
+For a repeatable check, enter `R U F2 L D B2 R2 U2`. Apply each solution to a fresh cube with that scramble and verify that both reach the solved state. Compare search time separately from simulated playback time (move count divided by turns per second). The 2.51 s line is a visual reference only. No physical speedcubing record is claimed.
+
 ## 為什麼做這個專案？
 
-- **真正用 AI 解題，而非規則查表**：後端採用 [AlphaCube](https://github.com/kyo-takano/alphacube)（基於 [EfficientCube](https://github.com/kyo-takano/efficientcube) 論文的自監督學習 DNN），不使用人類公式（CFOP）或傳統兩階段查表（Kociemba）。
+- **真正用 AI 解題，而非規則查表**：後端採用 [AlphaCube](https://github.com/kyo-takano/alphacube)（基於 [EfficientCube](https://github.com/kyo-takano/efficientcube) 論文的自監督學習 DNN），AI 路徑使用神經網路搜尋，另以 Kociemba 兩階段演算法作為比較基準。
 - **寫實的 15 TPS 世界紀錄挑戰**：一般 3D 播放器若不限速會瞬間轉完、難以觀察。本專案直接對齊 `<twisty-player>` 內部動畫時間軸，讓使用者在 **5–20 TPS（預設 15.0 TPS）** 的速度限制下，即時觀察 AI 能否打破 **2.51 秒**世界紀錄。
 
 ## 核心技術與實測數據
@@ -14,7 +22,7 @@
 - **AI 模型**：`alphacube` 預訓練 `large` 模型（`Model_v1`，約 **1.19 億參數**，324 維貼紙 one-hot 輸入 → 8 層 4096 寬度 `Linear + BatchNorm` → 18 種 HTM 轉法機率輸出），搭配 **Beam Search**。
 - **3D 渲染**：[cubing.js](https://github.com/cubing/cubing.js)（Three.js 底層 `<twisty-player>` Web Component），支援滑鼠自由拖曳旋轉、精準時間軸同步與單步回放。
 - **實測結果（Apple Silicon MPS GPU, Beam Width = 256, 20 局隨機 20 步打亂 Benchmark）**：
-  - **破 2.51s 勝率（15.0 TPS 執行）**：**100%**（含 AI 思考時間亦為 **100%**）
+  - **模擬時間低於 2.51s 的比例（15.0 TPS 執行）**：**100%**（含 AI 思考時間亦為 **100%**）
   - **平均步數（HTM）**：AlphaCube DNN **20.05 步** vs. 傳統 Kociemba **20.30 步**（步數範圍 18–22 步）
   - **≤20 步（上帝之數內）比例**：**60%**（12 / 20 局）
   - **平均耗時**：AI 思考 **0.156 秒**（Kociemba ~16 ms）＋ 15 TPS 3D 執行 **1.34 秒**
@@ -53,7 +61,7 @@ uvicorn server:app --host 127.0.0.1 --port 8789
 ├── server.py         # FastAPI 後端：隨機打亂產生器 + AlphaCube DNN 求解 API
 ├── index.html        # 單檔前端：cubing.js 3D 魔方、精準 TPS 控制器與 WR 2.51s 碼錶
 ├── requirements.txt  # Python 依賴
-├── preview.png       # 實測 1.40s 破紀錄畫面截圖
+├── preview.png       # 模擬播放畫面截圖
 └── LICENSE           # MIT License
 ```
 
